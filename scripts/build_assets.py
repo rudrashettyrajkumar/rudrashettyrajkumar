@@ -72,17 +72,18 @@ def hero():
     c = re.findall(r'<circle.*?/>', b); b = re.sub(r'<circle.*?/>', '', b)
     i = b.index('<rect'); b = b[:i] + "".join(c) + b[i:]
     lab = "Rajkumar Rudrashetty, AI engineer building RAG systems and AI agents that show their sources, and ask a person when they're unsure."
-    svg("hero.svg", 1200, 490, b, lab, PULSE % (up, down))
+    svg("banner.svg", 1200, 490, b, lab, PULSE % (up, down))
 
-    up, down = "M300 362V545C300 590 165 575 165 640", "M300 362V545C300 590 435 575 435 640"
+    up, down = "M300 422V605C300 650 165 635 165 700", "M300 422V605C300 650 435 635 435 700"
     b = t(40, 92, "Rajkumar", 66, INK, 600) + t(40, 160, "Rudrashetty", 66, INK, 600)
     for i, s in enumerate(("AI engineer building RAG systems", "and AI agents that show their sources,", "and ask a person when they're unsure.")):
         b += t(42, 212 + i * 38, s, 28, GOLD)
+    b += r(40, 312, 280, 52, 26, "#1E3328", GREEN) + r(60, 331, 14, 14, 7, GREEN) + t(86, 346, "Open for freelance", 23, "#C9F5D8", 600)
     for p in (up, down): b += f'<path d="{p}" fill="none" stroke="#7A5A38" stroke-width="3"/>'
     b += "".join(c)
-    b += node(180, 360, 240, "Question", size=26) + node(180, 450, 240, "Find sources", size=26) + node(180, 540, 240, "Sure enough?", AMBER, size=26)
-    b += node(34, 655, 262, "Answer + citations", AMBER, AMBER, "#1B1108", 26) + node(312, 655, 262, "A person steps in", GOLD, size=26)
-    svg("hero-mobile.svg", 600, 720, b, lab, PULSE % (up, down))
+    b += node(180, 420, 240, "Question", size=26) + node(180, 510, 240, "Find sources", size=26) + node(180, 600, 240, "Sure enough?", AMBER, size=26)
+    b += node(34, 715, 262, "Answer + citations", AMBER, AMBER, "#1B1108", 26) + node(312, 715, 262, "A person steps in", GOLD, size=26)
+    svg("banner-mobile.svg", 600, 780, b, lab, PULSE % (up, down))
 
 # ---------------------------------------------------------------- cards
 def card(name, title, lines, stack, art, css="", state=None):

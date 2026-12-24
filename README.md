@@ -1,9 +1,9 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="assets/hero-mobile.svg">
-  <img src="assets/hero.svg" width="100%" alt="Rajkumar Rudrashetty, AI engineer building RAG systems and AI agents that show their sources, and ask a person when they're unsure.">
+  <source media="(max-width: 600px)" srcset="assets/banner-mobile.svg">
+  <img src="assets/banner.svg" width="100%" alt="Rajkumar Rudrashetty, AI engineer building RAG systems and AI agents that show their sources, and ask a person when they're unsure.">
 </picture>
 
-<p align="center">I build AI products end to end: the retrieval and agent logic, the API,<br>the interface people use, and the deployment. Based in India.</p>
+<p align="center">I build AI products end to end: the retrieval and agent logic, the API,<br>the interface people use, and the deployment. Based in India, <b>open for freelance projects</b>.</p>
 
 <h3 align="center"><img src="assets/h-projects.svg" width="400" alt="Projects"></h3>
 
