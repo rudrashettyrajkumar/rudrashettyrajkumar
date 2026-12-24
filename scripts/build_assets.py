@@ -37,13 +37,13 @@ def t(x, y, s, size=20, fill=INK, w=400, anchor="start", cls=""):
 def r(x, y, w, h, rx=10, fill=PANEL, stroke="none", cls="", extra=""):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" class="{cls}" {extra}/>'
 
-def svg(name, w, h, body, label, css="", glow=(0.8, 0.0)):
+def svg(name, w, h, body, label, css="", glow=(0.8, 0.0), tint=("#6B3A12", "#2A1A0D")):
     text = "".join(re.findall(r">([^<]+)</text>", body)) + " "
     text = text.replace("&#x27;", "'").replace("&amp;", "&")
     fonts = "".join(face(k, text) for k in (400, 600))
     doc = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="{escape(label)}">
 <style>{fonts}text{{font-family:R,'Segoe UI',system-ui,sans-serif}}{css}@media(prefers-reduced-motion:reduce){{*{{animation:none!important}}.pulse{{display:none}}}}</style>
-<defs><radialGradient id="g" cx="{glow[0]}" cy="{glow[1]}" r="0.85"><stop offset="0" stop-color="#6B3A12"/><stop offset=".45" stop-color="#2A1A0D"/><stop offset="1" stop-color="#120D09"/></radialGradient>
+<defs><radialGradient id="g" cx="{glow[0]}" cy="{glow[1]}" r="0.85"><stop offset="0" stop-color="{tint[0]}"/><stop offset=".45" stop-color="{tint[1]}"/><stop offset="1" stop-color="#120D09"/></radialGradient>
 <clipPath id="c"><rect width="{w}" height="{h}" rx="22"/></clipPath></defs>
 <g clip-path="url(#c)"><rect width="{w}" height="{h}" fill="url(#g)"/>{body}</g>
 <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="21" fill="none" stroke="{LINE}" stroke-width="2"/></svg>'''
@@ -60,9 +60,10 @@ PULSE = """.pulse{offset-rotate:0deg;animation:go 7s linear infinite}
 
 def hero():
     up, down = "M210 375H760C820 375 810 330 870 330H900", "M210 375H760C820 375 810 420 870 420H900"
-    b = t(64, 128, "Rajkumar Rudrashetty", 78, INK, 600)
+    b = t(64, 126, "Rajkumar Rudrashetty", 70, INK, 600)
     b += t(66, 190, "AI engineer building RAG systems and AI agents", 32, GOLD)
     b += t(66, 238, "that show their sources, and ask a person when they're unsure.", 32, GOLD)
+    b += r(888, 44, 256, 48, 24, "#1E3328", GREEN) + r(907, 61, 14, 14, 7, GREEN) + t(932, 75, "Open for freelance", 21, "#C9F5D8", 600)
     for p in (up, down): b += f'<path d="{p}" fill="none" stroke="#7A5A38" stroke-width="3"/>'
     b += node(64, 375, 170, "Question") + node(300, 375, 200, "Find sources") + node(566, 375, 200, "Sure enough?", AMBER)
     b += node(896, 330, 240, "Answer + citations", AMBER, AMBER, "#1B1108") + node(896, 420, 240, "A person steps in", GOLD)
@@ -143,4 +144,68 @@ def cards():
     card("devmind.svg", "DevMind", ("Coding agent that fixes an issue, runs the", "tests, then waits for a human to approve."), "Python, FastAPI, sandboxed test runs", a,
          ".k{animation:k 9s ease-out infinite}@keyframes k{0%{opacity:0}6%,100%{opacity:1}}", "In progress")
 
-OUT.mkdir(exist_ok=True); hero(); cards()
+# ---------------------------------------------------------------- lower sections
+AMB, ROSE, TEAL, PLUM = ("#7A4212", "#2A1A0D"), ("#7A2438", "#2A1015"), ("#0F5A50", "#0B2320"), ("#54298A", "#1D1230")
+PINK, AQUA, LILAC = "#FF8FA3", "#5FE0C8", "#C4A1FF"
+
+def icon(slug):
+    if slug not in _cache:
+        u = f"https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/{slug}.svg"
+        _cache[slug] = re.search(r' d="([^"]+)"', urllib.request.urlopen(u, timeout=30).read().decode())[1]
+    return _cache[slug]
+
+def heading(name, s, ink):
+    w = 120 + len(s) * 19
+    x = (600 - w) / 2
+    body = r(x, 14, w, 68, 34, "#17100A", ink, extra='stroke-width="2.5"') + f'<circle cx="{x+36}" cy="48" r="7" fill="{ink}"/><circle cx="{x+w-36}" cy="48" r="7" fill="{ink}"/>' + t(300, 59, s, 33, INK, 600, "middle")
+    f = face(600, s)
+    (OUT / f"h-{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 96" width="600" height="96" role="img" aria-label="{escape(s)}"><style>{f}text{{font-family:R,\'Segoe UI\',system-ui,sans-serif}}</style>{body}</svg>', encoding="utf-8")
+
+def service(name, need, lines, tint, ink, art):
+    b = r(32, 38, 104, 104, 26, "#120D09", ink, extra='stroke-width="2.5"')
+    b += f'<g transform="translate(84 90)" fill="none" stroke="{ink}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="f">{art}</g>'
+    b += t(164, 72, need, 27, INK, 600)
+    for i, s in enumerate(lines): b += t(164, 110 + i * 32, s, 23, "#E6DCCB")
+    svg(f"do-{name}.svg", 600, 180, b, f"{need}: {' '.join(lines)}", ".f{animation:f 4s ease-in-out infinite}@keyframes f{50%{opacity:.6}}", (0, 0), tint)
+
+def tools(name, title, tint, ink, items):
+    b = t(32, 54, title, 30, ink, 600)
+    for i, (label, slug, color) in enumerate(items):
+        x, y = 28 + (i % 2) * 276, 80 + (i // 2) * 66
+        b += r(x, y, 268, 54, 16, "#120D09", "#FFFFFF", extra='stroke-opacity=".14"')
+        b += f'<path transform="translate({x+16} {y+13}) scale(1.17)" fill="{color}" d="{icon(slug)}"/>' + t(x + 60, y + 35, label, 23, INK)
+    svg(f"tools-{name}.svg", 600, 294, b, f"{title}: " + ", ".join(i[0] for i in items), "", (1, 0), tint)
+
+def small(name, title, lines, tint, ink):
+    b = r(0, 0, 10, 156, 0, ink) + t(36, 52, title, 28, INK, 600)
+    for i, s in enumerate(lines): b += t(36, 90 + i * 32, s, 23, "#E6DCCB")
+    b += f'<path d="M544 34h20v20M564 34l-24 24" fill="none" stroke="{ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+    svg(f"more-{name}.svg", 600, 156, b, f"{title}: {' '.join(lines)}", "", (1, 0), tint)
+
+def lower():
+    heading("projects", "Projects", AMBER); heading("services", "What I can build for you", PINK)
+    heading("tools", "Tools I work with", AQUA); heading("more", "Smaller projects", LILAC)
+    service("docs", "Answers from your documents", ("RAG search and chat, with", "citations people can check"), AMB, GOLD,
+            '<path d="M-22-30H8L24-14V30H-22Z"/><path d="M-10-4H12M-10 12H12"/>')
+    service("support", "Less repetitive support work", ("A support agent with clear rules", "for handing over to your team"), ROSE, PINK,
+            '<path d="M-30-24H30V14H-4L-18 28V14H-30Z"/><path d="M-14-5H14"/>')
+    service("automate", "A manual process automated", ("Agents and n8n workflows, with", "approval before anything is sent"), TEAL, AQUA,
+            '<circle cx="-22" cy="0" r="9"/><circle cx="22" cy="-20" r="9"/><circle cx="22" cy="20" r="9"/><path d="M-14-4L14-16M-14 4L14 16"/>')
+    service("product", "An AI idea made into a product", ("The backend, web app and hosting,", "with sign-in and usage limits"), PLUM, LILAC,
+            '<path d="M0-30L28-15V15L0 30L-28 15V-15Z"/><path d="M-28-15L0 0L28-15M0 0V30"/>')
+    tools("ai", "AI and agents", PLUM, LILAC, (("LangGraph", "langgraph", LILAC), ("LangChain", "langchain", AQUA), ("Deep Agents", "langchain", GOLD),
+          ("MCP", "modelcontextprotocol", INK), ("Qdrant", "qdrant", "#FF4D74"), ("n8n", "n8n", "#FF5C8A")))
+    tools("backend", "Backend", TEAL, AQUA, (("Python", "python", "#5BA4DC"), ("FastAPI", "fastapi", "#14C2A3"), ("PostgreSQL", "postgresql", "#7C8CFF"),
+          ("Supabase", "supabase", "#3FCF8E"), ("Redis", "redis", "#FF5A4A"), ("SQLAlchemy", "sqlalchemy", "#F0705E")))
+    tools("frontend", "Frontend", ROSE, PINK, (("React", "react", "#61DAFB"), ("Next.js", "nextdotjs", INK), ("TypeScript", "typescript", "#4C9BEA"),
+          ("Tailwind CSS", "tailwindcss", "#22C5E8"), ("Vite", "vite", "#A58BFF"), ("Framer Motion", "framer", "#FF6BD6")))
+    tools("hosting", "Hosting and delivery", AMB, GOLD, (("Docker", "docker", "#4AA8FF"), ("GitHub Actions", "githubactions", "#5AA2FF"), ("Cloudflare", "cloudflare", "#FF9A3D"),
+          ("Railway", "railway", INK), ("Vercel", "vercel", INK)))
+    small("myjobhunt", "MyJobHunt", ("Searches five job boards and", "drafts applications"), AMB, GOLD)
+    small("researchpilot", "ResearchPilot", ("Two agents find arXiv papers and", "write a literature review"), PLUM, LILAC)
+    small("missionpizza", "MissionPizza AI", ("Turns an OpenAPI spec into an MCP", "server that agents can use"), ROSE, PINK)
+    small("shrimp", "Shrimp RAG Pipeline", ("Questions and answers over shrimp", "pond operations data"), TEAL, AQUA)
+    small("ipl", "IPL Win Predictor", ("Live win probability during a", "cricket run chase"), TEAL, AQUA)
+    small("olympics", "Olympics Data Analyzer", ("Explore 120 years of Olympic", "results in charts"), AMB, GOLD)
+
+OUT.mkdir(exist_ok=True); hero(); cards(); lower()
